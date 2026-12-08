@@ -139,6 +139,11 @@ namespace SusanOsuolaleCV.Controllers
             _context.GalleryImages.Add(galleryImage);
             await _context.SaveChangesAsync();
 
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new { success = true, message = "Image uploaded successfully." });
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
