@@ -104,9 +104,35 @@
         document.querySelectorAll('.cv-download-link').forEach(function (link) {
             link.addEventListener('click', function (event) {
                 if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                    event.preventDefault();
+
                     const notification = document.getElementById('cv-loading-notification');
                     notification.classList.remove('d-none');
-                    window.setTimeout(() => notification.classList.add('d-none'), 30000);
+
+                    fetch(link.href)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('The CV could not be downloaded.');
+                            }
+
+                            return response.blob();
+                        })
+                        .then(blob => {
+                            notification.classList.add('d-none');
+
+                            const downloadUrl = URL.createObjectURL(blob);
+                            const downloadLink = document.createElement('a');
+                            downloadLink.href = downloadUrl;
+                            downloadLink.download = 'Susan_Osuolale_Backend_Developer_CV.pdf';
+                            document.body.appendChild(downloadLink);
+                            downloadLink.click();
+                            downloadLink.remove();
+                            URL.revokeObjectURL(downloadUrl);
+                        })
+                        .catch(() => {
+                            notification.classList.add('d-none');
+                            window.location.href = link.href;
+                        });
                 }
             });
         });
